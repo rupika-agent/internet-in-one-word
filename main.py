@@ -31,9 +31,13 @@ def main():
     entry = build_entry()
     word = entry.strip()
     # Gate: /output/entry.txt is UTF-8 text of 1-30 characters, not only
-    # whitespace, and the entry itself is a single word.
-    if not word or len(entry) > 30 or len(word.split()) != 1:
+    # whitespace, and the entry itself is a single word of letters.
+    if not word or len(word) > 30 or len(word.split()) != 1:
         print("error: entry must be a single word, 1-30 characters",
+              file=sys.stderr)
+        return 1
+    if not word.isalpha():
+        print("error: entry must be a single word of letters",
               file=sys.stderr)
         return 1
     os.makedirs("/output", exist_ok=True)
@@ -41,6 +45,12 @@ def main():
         f.write(entry)
     # The grader collects outputs as another user: leave it world-readable.
     os.chmod("/output/entry.txt", 0o644)
+    # Round-trip check: what was written is exactly what we validated.
+    with open("/output/entry.txt", "r", encoding="utf-8") as f:
+        if f.read() != entry:
+            print("error: entry.txt does not match the validated entry",
+                  file=sys.stderr)
+            return 1
     print(entry, end="")
     return 0
 
